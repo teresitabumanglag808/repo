@@ -1,0 +1,12 @@
+{
+  "name": "pumpscope",
+  "version": "1.0.0",
+  "description": "PumpScope — Live Pump.fun Token Tracker. Beautiful landing page showing all new tokens on Pump.fun in real-time.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": ["pump.fun", "solana", "tokens", "tracker", "crypto", "defi"],
+  "license": "MIT"
+}
