@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pump.fun — Live New Tokens</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0a0a0f;
+      --bg-secondary: #12121a;
+      --bg-card: #16161f;
+      --bg-card-hover: #1c1c28;
+      --border: #252535;
+      --border-glow: #7c3aed40;
+      --text-primary: #f0f0f5;
+      --text-secondary: #8888a0;
+      --text-muted: #555570;
+      --accent: #7c3aed;
+      --accent-light: #a78bfa;
+      --green: #22c55e;
+      --green-dim: #22c55e30;
+      --red: #ef4444;
+      --red-dim: #ef444430;
+      --yellow: #eab308;
+      --yellow-dim: #eab30830;
+      --blue: #3b82f6;
+      --blue-dim: #3b82f630;
+      --pink: #ec4899;
+      --card-radius: 16px;
+      --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 60px 60px;
+      opacity: 0.15;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .bg-glow {
+      position: fixed;
+      top: -200px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 800px;
+      height: 800px;
+      background: radial-gradient(circle, #7c3aed15 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header */
+    header {
+      padding: 24px 0;
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(20px);
+      background: #0a0a0fcc;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-icon {
+      width: 42px;
+      height: 42px;
+      background: linear-gradient(135deg, var(--accent), var(--pink));
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: -1px;
+    }
+
+    .logo-text {
+      font-size: 22px;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--text-primary), var(--accent-light));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .logo-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      background: var(--green-dim);
+      color: var(--green);
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .header-stats {
+      display: flex;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .stat-item {
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 2px;
+    }
+
+    .stat-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .stat-value.green { color: var(--green); }
+    .stat-value.accent { color: var(--accent-light); }
+
+    .ws-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .ws-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--red);
+      transition: var(--transition);
+    }
+
+    .ws-dot.connected {
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    /* Navigation tabs */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      padding: 20px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tab {
+      padding: 10px 20px;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      font-family: inherit;
+    }
+
+    .tab:hover {
+      background: var(--bg-card);
+      color: var(--text-primary);
+    }
+
+    .tab.active {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+
+    .tab .tab-count {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      margin-left: 6px;
+      padding: 2px 6px;
+      background: #ffffff20;
+      border-radius: 4px;
+    }
+
+    /* API Sources Banner */
+    .api-banner {
+      margin-top: 20px;
+      padding: 16px 20px;
+      background: linear-gradient(135deg, var(--bg-card), var(--bg-secondary));
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .api-banner-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      white-space: nowrap;
+    }
+
+    .api-source {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: var(--transition);
+    }
+
+    .api-source .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+
+    .api-source .dot.active { background: var(--green); box-shadow: 0 0 6px var(--green); }
+    .api-source .dot.inactive { background: var(--text-muted); }
+
+    /* Token Grid */
+    .token-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 16px;
+      padding: 24px 0;
+    }
+
+    .token-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--card-radius);
+      overflow: hidden;
+      transition: var(--transition);
+      cursor: pointer;
+      position: relative;
+    }
+
+    .token-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--accent)40;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px #7c3aed15;
+    }
+
+    .token-card.new-token {
+      animation: cardAppear 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes cardAppear {
+      from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .token-card.highlight {
+      border-color: var(--green);
+      box-shadow: 0 0 20px var(--green-dim);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      padding: 16px;
+      gap: 12px;
+    }
+
+    .token-img {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: var(--bg-secondary);
+      flex-shrink: 0;
+    }
+
+    .token-img-placeholder {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--pink));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 800;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    .token-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .token-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .token-symbol {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent-light);
+    }
+
+    .token-time {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .card-badge {
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .badge-new {
+      background: var(--green-dim);
+      color: var(--green);
+    }
+
+    .badge-koth {
+      background: var(--yellow-dim);
+      color: var(--yellow);
+    }
+
+    .badge-featured {
+      background: var(--blue-dim);
+      color: var(--blue);
+    }
+
+    .card-body {
+      padding: 0 16px 16px;
+    }
+
+    .token-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .token-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .token-stat {
+      padding: 10px;
+      background: var(--bg-primary);
+      border-radius: 10px;
+    }
+
+    .token-stat-label {
+      font-size: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 3px;
+    }
+
+    .token-stat-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .card-footer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .mint-address {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .mint-address:hover {
+      color: var(--accent-light);
+    }
+
+    .card-links {
+      display: flex;
+      gap: 6px;
+    }
+
+    .card-link {
+      padding: 6px 10px;
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: var(--transition);
+    }
+
+    .card-link:hover {
+      border-color: var(--accent);
+      color: var(--accent-light);
+    }
+
+    /* Loading */
+    .loading-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 80px 0;
+      gap: 16px;
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loading-text {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 80px 20px;
+    }
+
+    .empty-state-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+    }
+
+    .empty-state-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .empty-state-text {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .header-stats { display: none; }
+      .token-grid { grid-template-columns: 1fr; }
+      .tabs { overflow-x: auto; white-space: nowrap; }
+      .api-banner { flex-direction: column; align-items: flex-start; }
+    }
+
+    /* Toast notifications */
+    .toast-container {
+      position: fixed;
+      top: 80px;
+      right: 24px;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast {
+      padding: 12px 20px;
+      background: var(--bg-card);
+      border: 1px solid var(--green);
+      border-radius: 10px;
+      font-size: 13px;
+      color: var(--text-primary);
+      box-shadow: 0 8px 32px #00000060;
+      animation: toastIn 0.3s ease-out, toastOut 0.3s ease-in 2.7s forwards;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateX(40px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes toastOut {
+      from { opacity: 1; transform: translateX(0); }
+      to { opacity: 0; transform: translateX(40px); }
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 24px 0 8px;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 48px 0 24px;
+    }
+
+    .hero h1 {
+      font-size: 40px;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--text-primary), var(--accent-light), var(--pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 12px;
+      letter-spacing: -1px;
+    }
+
+    .hero p {
+      font-size: 16px;
+      color: var(--text-secondary);
+      max-width: 600px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 12px;
+      padding: 16px 0;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 200px;
+      padding: 10px 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text-primary);
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: var(--transition);
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--border-glow);
+    }
+
+    .sort-select {
+      padding: 10px 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text-primary);
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .sort-select:focus {
+      border-color: var(--accent);
+    }
+
+    .pause-btn {
+      padding: 10px 20px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .pause-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .pause-btn.paused {
+      background: var(--red-dim);
+      border-color: var(--red);
+      color: var(--red);
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="bg-glow"></div>
+
+  <header>
+    <div class="container header-inner">
+      <div class="logo">
+        <div class="logo-icon">PF</div>
+        <span class="logo-text">Pump.fun Tokens</span>
+        <span class="logo-badge" id="wsBadge">Connecting</span>
+      </div>
+      <div class="header-stats">
+        <div class="stat-item">
+          <div class="stat-label">Total Tokens</div>
+          <div class="stat-value accent" id="totalTokens">0</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">Live Feed</div>
+          <div class="stat-value green" id="liveCount">0</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">Per Minute</div>
+          <div class="stat-value" id="perMinute">0</div>
+        </div>
+      </div>
+      <div class="ws-status">
+        <div class="ws-dot" id="wsDot"></div>
+        <span id="wsText">Connecting...</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="hero">
+      <h1>Live Pump.fun Token Feed</h1>
+      <p>Real-time stream of all new tokens launched on Pump.fun. Powered by PumpPortal WebSocket API and Pump.fun Frontend API v3.</p>
+    </div>
+
+    <div class="api-banner">
+      <div class="api-banner-title">API Sources</div>
+      <div class="api-source">
+        <div class="dot" id="dotWs"></div>
+        PumpPortal WSS (Real-time)
+      </div>
+      <div class="api-source">
+        <div class="dot" id="dotRest"></div>
+        Pump.fun Frontend API v3
+      </div>
+      <div class="api-source">
+        <div class="dot" id="dotKoth"></div>
+        King of the Hill API
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="live">
+        Live Feed <span class="tab-count" id="liveTabCount">0</span>
+      </button>
+      <button class="tab" data-tab="latest">
+        Latest <span class="tab-count" id="latestTabCount">0</span>
+      </button>
+      <button class="tab" data-tab="koth">
+        King of the Hill
+      </button>
+    </div>
+
+    <div class="filter-bar">
+      <input type="text" class="search-input" id="searchInput" placeholder="Search by name, symbol, or mint address...">
+      <select class="sort-select" id="sortSelect">
+        <option value="newest">Newest First</option>
+        <option value="oldest">Oldest First</option>
+        <option value="name">Name A-Z</option>
+        <option value="mcap">Market Cap</option>
+      </select>
+      <button class="pause-btn" id="pauseBtn">Pause Feed</button>
+    </div>
+
+    <div id="tokenGrid" class="token-grid">
+      <div class="loading-container">
+        <div class="spinner"></div>
+        <div class="loading-text">Connecting to Pump.fun APIs...</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    const state = {
+      liveTokens: [],
+      latestTokens: [],
+      kothTokens: [],
+      currentTab: 'live',
+      paused: false,
+      search: '',
+      sort: 'newest',
+      wsConnected: false,
+      perMinuteCount: 0,
+      perMinuteTokens: [],
+      seenMints: new Set()
+    };
+
+    const $ = id => document.getElementById(id);
+
+    // WebSocket connection
+    function connectWS() {
+      const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+      const ws = new WebSocket(`${protocol}//${location.host}/ws`);
+
+      ws.onopen = () => {
+        state.wsConnected = true;
+        updateWSStatus(true);
+        console.log('[WS] Connected');
+      };
+
+      ws.onmessage = (event) => {
+        try {
+          const data = JSON.parse(event.data);
+          if (data.mint || data.signature) {
+            handleNewToken(data);
+          }
+        } catch (e) {
+          console.warn('[WS] Parse error:', e);
+        }
+      };
+
+      ws.onclose = () => {
+        state.wsConnected = false;
+        updateWSStatus(false);
+        console.log('[WS] Disconnected, reconnecting in 2s...');
+        setTimeout(connectWS, 2000);
+      };
+
+      ws.onerror = () => ws.close();
+    }
+
+    function updateWSStatus(connected) {
+      const dot = $('wsDot');
+      const text = $('wsText');
+      const badge = $('wsBadge');
+      const dotWs = $('dotWs');
+
+      if (connected) {
+        dot.classList.add('connected');
+        text.textContent = 'Live';
+        badge.textContent = 'Live';
+        badge.style.background = 'var(--green-dim)';
+        badge.style.color = 'var(--green)';
+        dotWs.classList.add('active');
+        dotWs.classList.remove('inactive');
+      } else {
+        dot.classList.remove('connected');
+        text.textContent = 'Reconnecting...';
+        badge.textContent = 'Reconnecting';
+        badge.style.background = 'var(--yellow-dim)';
+        badge.style.color = 'var(--yellow)';
+        dotWs.classList.remove('active');
+        dotWs.classList.add('inactive');
+      }
+    }
+
+    function handleNewToken(data) {
+      const token = normalizeToken(data, 'live');
+      if (state.seenMints.has(token.mint)) return;
+      state.seenMints.add(token.mint);
+
+      state.liveTokens.unshift(token);
+      if (state.liveTokens.length > 500) state.liveTokens.pop();
+
+      state.perMinuteTokens.push(Date.now());
+
+      $('liveCount').textContent = state.liveTokens.length;
+      $('liveTabCount').textContent = state.liveTokens.length;
+      updateTotalTokens();
+      updatePerMinute();
+
+      if (!state.paused && state.currentTab === 'live') {
+        prependTokenCard(token);
+        showToast(`New token: ${token.name} ($${token.symbol})`);
+      }
+    }
+
+    function normalizeToken(data, source) {
+      return {
+        mint: data.mint || data.address || '',
+        name: data.name || 'Unknown',
+        symbol: data.symbol || data.ticker || '???',
+        description: data.description || '',
+        imageUri: data.image_uri || data.uri || data.imageUri || data.image || '',
+        marketCap: data.usd_market_cap || data.market_cap || data.marketCapSol || 0,
+        createdAt: data.created_timestamp || data.createdAt || Date.now(),
+        source: source,
+        replies: data.reply_count || 0,
+        website: data.website || '',
+        twitter: data.twitter || '',
+        telegram: data.telegram || '',
+        creator: data.traderPublicKey || data.creator || '',
+        initialBuy: data.initialBuy || data.tokenAmount || 0,
+        solAmount: data.solAmount || 0,
+        vSolInBondingCurve: data.vSolInBondingCurve || 0,
+        vTokensInBondingCurve: data.vTokensInBondingCurve || 0,
+        bondingCurveKey: data.bondingCurveKey || ''
+      };
+    }
+
+    function formatMarketCap(val) {
+      if (!val || val === 0) return '—';
+      const num = parseFloat(val);
+      if (num >= 1000000) return `$${(num / 1000000).toFixed(2)}M`;
+      if (num >= 1000) return `$${(num / 1000).toFixed(1)}K`;
+      return `$${num.toFixed(2)}`;
+    }
+
+    function formatTime(ts) {
+      if (!ts) return '';
+      const d = new Date(typeof ts === 'number' && ts < 1e12 ? ts * 1000 : ts);
+      const now = new Date();
+      const diff = Math.floor((now - d) / 1000);
+
+      if (diff < 5) return 'just now';
+      if (diff < 60) return `${diff}s ago`;
+      if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+      if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+      return d.toLocaleDateString();
+    }
+
+    function shortenAddress(addr) {
+      if (!addr || addr.length < 12) return addr || '';
+      return addr.slice(0, 6) + '...' + addr.slice(-4);
+    }
+
+    function createTokenCard(token, isNew = false) {
+      const card = document.createElement('div');
+      card.className = `token-card${isNew ? ' new-token highlight' : ''}`;
+      card.dataset.mint = token.mint;
+
+      if (isNew) {
+        setTimeout(() => card.classList.remove('highlight'), 3000);
+      }
+
+      const imgHtml = token.imageUri
+        ? `<img class="token-img" src="${escapeHtml(token.imageUri)}" alt="${escapeHtml(token.name)}" loading="lazy" onerror="this.outerHTML='<div class=\\'token-img-placeholder\\'>${escapeHtml(token.symbol.charAt(0))}</div>'">`
+        : `<div class="token-img-placeholder">${escapeHtml(token.symbol.charAt(0) || '?')}</div>`;
+
+      const badgeClass = token.source === 'live' ? 'badge-new' : token.source === 'koth' ? 'badge-koth' : 'badge-featured';
+      const badgeText = token.source === 'live' ? 'NEW' : token.source === 'koth' ? 'KOTH' : 'API';
+
+      const solAmount = token.solAmount ? `${(token.solAmount / 1e9).toFixed(4)} SOL` : '—';
+      const mcap = formatMarketCap(token.marketCap);
+
+      card.innerHTML = `
+        <div class="card-header">
+          ${imgHtml}
+          <div class="token-info">
+            <div class="token-name">${escapeHtml(token.name)}</div>
+            <div class="token-symbol">$${escapeHtml(token.symbol)}</div>
+            <div class="token-time">${formatTime(token.createdAt)}</div>
+          </div>
+          <div class="card-badge ${badgeClass}">${badgeText}</div>
+        </div>
+        ${token.description ? `<div class="card-body"><div class="token-desc">${escapeHtml(token.description)}</div></div>` : ''}
+        <div class="card-body">
+          <div class="token-stats">
+            <div class="token-stat">
+              <div class="token-stat-label">Market Cap</div>
+              <div class="token-stat-value">${mcap}</div>
+            </div>
+            <div class="token-stat">
+              <div class="token-stat-label">Initial Buy</div>
+              <div class="token-stat-value">${solAmount}</div>
+            </div>
+          </div>
+        </div>
+        <div class="card-footer">
+          <div class="mint-address" title="Click to copy" onclick="copyMint('${escapeHtml(token.mint)}')">${shortenAddress(token.mint)}</div>
+          <div class="card-links">
+            <a class="card-link" href="https://pump.fun/coin/${escapeHtml(token.mint)}" target="_blank" rel="noopener">Pump.fun</a>
+            <a class="card-link" href="https://solscan.io/token/${escapeHtml(token.mint)}" target="_blank" rel="noopener">Solscan</a>
+          </div>
+        </div>
+      `;
+
+      return card;
+    }
+
+    function prependTokenCard(token) {
+      const grid = $('tokenGrid');
+      const loading = grid.querySelector('.loading-container');
+      if (loading) loading.remove();
+
+      const empty = grid.querySelector('.empty-state');
+      if (empty) empty.remove();
+
+      const card = createTokenCard(token, true);
+      grid.insertBefore(card, grid.firstChild);
+
+      while (grid.children.length > 100) {
+        grid.removeChild(grid.lastChild);
+      }
+    }
+
+    function renderTokens(tokens) {
+      const grid = $('tokenGrid');
+      grid.innerHTML = '';
+
+      if (tokens.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-state" style="grid-column: 1 / -1">
+            <div class="empty-state-icon">&#x1F50D;</div>
+            <div class="empty-state-title">No tokens found</div>
+            <div class="empty-state-text">Waiting for new tokens or try a different search...</div>
+          </div>
+        `;
+        return;
+      }
+
+      const fragment = document.createDocumentFragment();
+      tokens.forEach(token => {
+        fragment.appendChild(createTokenCard(token));
+      });
+      grid.appendChild(fragment);
+    }
+
+    function getFilteredTokens(tokens) {
+      let filtered = [...tokens];
+
+      if (state.search) {
+        const q = state.search.toLowerCase();
+        filtered = filtered.filter(t =>
+          t.name.toLowerCase().includes(q) ||
+          t.symbol.toLowerCase().includes(q) ||
+          t.mint.toLowerCase().includes(q)
+        );
+      }
+
+      switch (state.sort) {
+        case 'oldest':
+          filtered.sort((a, b) => a.createdAt - b.createdAt);
+          break;
+        case 'name':
+          filtered.sort((a, b) => a.name.localeCompare(b.name));
+          break;
+        case 'mcap':
+          filtered.sort((a, b) => (b.marketCap || 0) - (a.marketCap || 0));
+          break;
+        default:
+          filtered.sort((a, b) => b.createdAt - a.createdAt);
+      }
+
+      return filtered;
+    }
+
+    function refreshView() {
+      let tokens;
+      switch (state.currentTab) {
+        case 'live': tokens = state.liveTokens; break;
+        case 'latest': tokens = state.latestTokens; break;
+        case 'koth': tokens = state.kothTokens; break;
+        default: tokens = state.liveTokens;
+      }
+      renderTokens(getFilteredTokens(tokens));
+    }
+
+    // REST API fetchers
+    async function fetchLatestTokens() {
+      try {
+        const res = await fetch('/api/coins/latest');
+        const data = await res.json();
+        if (Array.isArray(data)) {
+          state.latestTokens = data.map(d => normalizeToken(d, 'latest'));
+          $('latestTabCount').textContent = state.latestTokens.length;
+          $('dotRest').classList.add('active');
+          $('dotRest').classList.remove('inactive');
+          updateTotalTokens();
+          if (state.currentTab === 'latest') refreshView();
+        }
+      } catch (e) {
+        console.warn('Failed to fetch latest:', e);
+        $('dotRest').classList.remove('active');
+        $('dotRest').classList.add('inactive');
+      }
+    }
+
+    async function fetchKOTH() {
+      try {
+        const res = await fetch('/api/coins/king-of-the-hill');
+        const data = await res.json();
+        if (data && !data.error) {
+          const tokens = Array.isArray(data) ? data : [data];
+          state.kothTokens = tokens.map(d => normalizeToken(d, 'koth'));
+          $('dotKoth').classList.add('active');
+          $('dotKoth').classList.remove('inactive');
+          if (state.currentTab === 'koth') refreshView();
+        }
+      } catch (e) {
+        console.warn('Failed to fetch KOTH:', e);
+        $('dotKoth').classList.remove('active');
+        $('dotKoth').classList.add('inactive');
+      }
+    }
+
+    function updateTotalTokens() {
+      const total = state.liveTokens.length + state.latestTokens.length;
+      $('totalTokens').textContent = total;
+    }
+
+    function updatePerMinute() {
+      const now = Date.now();
+      state.perMinuteTokens = state.perMinuteTokens.filter(t => now - t < 60000);
+      $('perMinute').textContent = state.perMinuteTokens.length;
+    }
+
+    function showToast(message) {
+      const container = $('toastContainer');
+      if (container.children.length > 5) return;
+
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.innerHTML = `<span style="color:var(--green)">&#9679;</span> ${escapeHtml(message)}`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        if (toast.parentNode) toast.remove();
+      }, 3000);
+    }
+
+    function copyMint(mint) {
+      navigator.clipboard.writeText(mint).then(() => {
+        showToast('Address copied!');
+      });
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    // Tab switching
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        state.currentTab = tab.dataset.tab;
+        refreshView();
+      });
+    });
+
+    // Search
+    $('searchInput').addEventListener('input', (e) => {
+      state.search = e.target.value;
+      refreshView();
+    });
+
+    // Sort
+    $('sortSelect').addEventListener('change', (e) => {
+      state.sort = e.target.value;
+      refreshView();
+    });
+
+    // Pause
+    $('pauseBtn').addEventListener('click', () => {
+      state.paused = !state.paused;
+      const btn = $('pauseBtn');
+      if (state.paused) {
+        btn.textContent = 'Resume Feed';
+        btn.classList.add('paused');
+      } else {
+        btn.textContent = 'Pause Feed';
+        btn.classList.remove('paused');
+        refreshView();
+      }
+    });
+
+    // Periodic refresh
+    setInterval(updatePerMinute, 5000);
+    setInterval(fetchLatestTokens, 30000);
+    setInterval(fetchKOTH, 30000);
+
+    // Init
+    connectWS();
+    fetchLatestTokens();
+    fetchKOTH();
+  </script>
+</body>
+</html>
