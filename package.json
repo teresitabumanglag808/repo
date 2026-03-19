@@ -1,0 +1,26 @@
+{
+  "name": "pump-fun-tokens-landing",
+  "version": "1.0.0",
+  "description": "Live Pump.fun token landing page with real-time WebSocket feed and REST API integration",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/teresitabumanglag808/repo.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/teresitabumanglag808/repo/issues"
+  },
+  "homepage": "https://github.com/teresitabumanglag808/repo#readme",
+  "dependencies": {
+    "express": "^5.2.1",
+    "node-fetch": "^2.7.0",
+    "ws": "^8.19.0"
+  }
+}
